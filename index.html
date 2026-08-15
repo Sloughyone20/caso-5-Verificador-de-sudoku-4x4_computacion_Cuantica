@@ -2,644 +2,1885 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sudoku 4x4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sudoku Quantum Lab</title>
 
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;font-family:Arial,sans-serif;background:#10182b;color:#eee;
-  text-align:center
-}
-.container{max-width:950px;margin:auto;padding:30px 15px}
-h1{margin:5px 0 8px}
-.sub{color:#9da9c4;margin-bottom:25px}
 
-button{
-  border:0;border-radius:9px;padding:11px 18px;margin:5px;
-  color:white;cursor:pointer;font-size:14px;transition:.2s
+*{
+    box-sizing:border-box;
 }
-button:hover{transform:translateY(-2px)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.clasico{background:#667eea}.cuantico{background:#00a896}.reset{background:#4b556f}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#f4f7fb;
+    background:
+        radial-gradient(circle at 15% 20%, #172554 0%, transparent 30%),
+        radial-gradient(circle at 85% 10%, #312e81 0%, transparent 28%),
+        linear-gradient(135deg,#050816,#0b1024 50%,#111827);
+}
+
+.container{
+    width:min(1200px,94%);
+    margin:auto;
+    padding:35px 0 60px;
+}
+
+/* HEADER */
+
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.badge{
+    display:inline-block;
+    padding:7px 14px;
+    border-radius:30px;
+    background:rgba(99,102,241,.15);
+    border:1px solid rgba(129,140,248,.35);
+    color:#a5b4fc;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:15px;
+}
+
+.header h1{
+    font-size:clamp(30px,5vw,52px);
+    margin:0;
+    letter-spacing:-1px;
+}
+
+.header h1 span{
+    color:#818cf8;
+}
+
+.header p{
+    max-width:700px;
+    margin:12px auto 0;
+    color:#aab3c5;
+    line-height:1.6;
+}
+
+/* TABS */
+
+.tabs{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:25px;
+}
+
+.tab{
+    border:none;
+    padding:13px 25px;
+    border-radius:12px;
+    background:#111827;
+    color:#9ca3af;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.25s;
+}
+
+.tab:hover{
+    transform:translateY(-2px);
+    color:white;
+}
+
+.tab.active{
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:white;
+    box-shadow:0 8px 25px rgba(99,102,241,.3);
+}
+
+/* PANELS */
 
 .panel{
-  background:#192238;border-radius:16px;padding:22px;margin:20px 0;
-  box-shadow:0 8px 25px #0003
+    display:none;
+}
+
+.panel.active{
+    display:block;
+}
+
+/* MAIN GRID */
+
+.dashboard{
+    display:grid;
+    grid-template-columns:1fr 320px;
+    gap:20px;
+}
+
+.card{
+    background:rgba(17,24,39,.75);
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+    backdrop-filter:blur(12px);
+}
+
+.card h2{
+    margin-top:0;
+    font-size:20px;
+}
+
+.subtitle{
+    color:#8f9bb0;
+    font-size:13px;
+    line-height:1.6;
+}
+
+/* SUDOKU */
+
+.sudoku-area{
+    display:flex;
+    justify-content:center;
+    padding:25px 0;
 }
 
 .board{
-  width:280px;height:280px;margin:20px auto;
-  display:grid;grid-template-columns:repeat(4,1fr);
-  border:3px solid #8792b2;border-radius:8px;overflow:hidden
+    width:min(360px,90vw);
+    aspect-ratio:1;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border:3px solid #94a3b8;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:
+        0 0 35px rgba(99,102,241,.15),
+        0 15px 40px rgba(0,0,0,.35);
 }
+
 .cell{
-  display:flex;align-items:center;justify-content:center;
-  font-size:27px;font-weight:bold;border:1px solid #3d4865;
-  transition:.2s
-}
-.fixed{background:#29365d;color:#aebcff}
-.testing{background:#5b4c22;color:#ffe080;transform:scale(.9)}
-.found{background:#17423d;color:#62e4c5}
-.back{background:#572f3a;color:#ff8290;animation:shake .25s}
-.solution{background:#15503c;color:#71f2b9}
-
-@keyframes shake{
-  25%{transform:translateX(-4px)}
-  50%{transform:translateX(4px)}
-  75%{transform:translateX(-4px)}
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(24px,5vw,38px);
+    font-weight:bold;
+    border-right:1px solid #334155;
+    border-bottom:1px solid #334155;
+    background:#111827;
+    transition:.25s;
 }
 
-.status{background:#10182b;padding:12px;border-radius:9px;color:#b9c3d9}
+.cell:nth-child(4n){
+    border-right:none;
+}
+
+.cell:nth-child(n+13){
+    border-bottom:none;
+}
+
+/* CUADRANTES */
+
+.cell:nth-child(2),
+.cell:nth-child(6),
+.cell:nth-child(10),
+.cell:nth-child(14){
+    border-right:3px solid #64748b;
+}
+
+.cell:nth-child(9),
+.cell:nth-child(10),
+.cell:nth-child(11),
+.cell:nth-child(12){
+    border-top:3px solid #64748b;
+}
+
+/* ESTADOS */
+
+.given{
+    background:#1e293b;
+    color:#e2e8f0;
+}
+
+.current{
+    background:#78350f;
+    color:#fbbf24;
+    box-shadow:inset 0 0 20px rgba(251,191,36,.15);
+}
+
+.backtrack{
+    background:#7f1d1d;
+    color:#fca5a5;
+}
+
+.solved{
+    background:#064e3b;
+    color:#6ee7b7;
+}
+
+/* CONTROLES */
+
+.controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:15px;
+}
+
+button.action{
+    border:none;
+    padding:11px 17px;
+    border-radius:10px;
+    background:#1e293b;
+    color:#e2e8f0;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.25s;
+}
+
+button.action:hover{
+    background:#334155;
+    transform:translateY(-2px);
+}
+
+button.primary{
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:white;
+}
+
+button.primary:hover{
+    box-shadow:0 8px 20px rgba(99,102,241,.3);
+}
+
+button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+/* STATS */
 
 .stats{
-  display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:15px
+    display:grid;
+    gap:12px;
 }
-.stat{background:#10182b;padding:12px 22px;border-radius:9px;min-width:160px}
-.stat small{display:block;color:#8792ad}.stat b{font-size:22px}
 
-.progress{height:7px;background:#10182b;border-radius:10px;margin:18px auto;width:80%}
-.bar{height:100%;width:0;background:#45d8b0;border-radius:10px;transition:.2s}
+.stat{
+    background:#0f172a;
+    border:1px solid #1e293b;
+    border-radius:14px;
+    padding:16px;
+}
+
+.stat-label{
+    color:#64748b;
+    font-size:12px;
+    margin-bottom:5px;
+}
+
+.stat-value{
+    font-size:25px;
+    font-weight:bold;
+}
+
+.status{
+    margin-top:15px;
+    padding:13px;
+    border-radius:12px;
+    background:#0f172a;
+    color:#a5b4fc;
+    font-size:13px;
+}
+
+/* LEYENDA */
+
+.legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+}
+
+.legend span{
+    padding:6px 10px;
+    border-radius:20px;
+    background:#0f172a;
+    font-size:11px;
+    color:#94a3b8;
+}
+
+/* QUANTUM CARDS */
+
+.quantum-info{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+
+.info-box{
+    flex:1;
+    min-width:150px;
+    background:#0f172a;
+    padding:15px;
+    border-radius:14px;
+    border:1px solid #1e293b;
+}
+
+.info-box strong{
+    display:block;
+    color:#818cf8;
+    font-size:22px;
+    margin-bottom:5px;
+}
 
 .cards{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
-  max-height:380px;overflow:auto
-}
-.card{
-  padding:8px;background:#26314b;border-radius:9px;transition:.7s
-}
-.card.invalid{opacity:.06;transform:scale(.9)}
-.card.valid{border:2px solid #45d8b0;box-shadow:0 0 12px #45d8b055}
-.card.winner{opacity:1!important;transform:scale(1.08);box-shadow:0 0 20px #45d8b088}
-
-.mini{display:grid;grid-template-columns:repeat(4,25px);gap:2px}
-.mini div{
-  width:25px;height:25px;background:#121a2d;
-  display:flex;align-items:center;justify-content:center;font-size:11px
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:10px;
+    max-height:480px;
+    overflow-y:auto;
+    padding:5px;
 }
 
-.info{
-  text-align:left;background:#111a2e;border-left:3px solid #667eea;
-  padding:13px;border-radius:7px;color:#b7c1d7;line-height:1.5;margin-top:10px
+.quantum-card{
+    background:rgba(30,41,59,.8);
+    border:1px solid #334155;
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+    transition:.5s;
 }
-.info strong{color:white}
-.decision{color:#ffd86b}
 
-@media(max-width:500px){
-  .board{width:240px;height:240px}
+.quantum-card.valid{
+    border-color:#34d399;
+    background:rgba(6,78,59,.45);
 }
+
+.quantum-card.selected{
+    transform:scale(1.08);
+    border:2px solid #818cf8;
+    box-shadow:0 0 25px rgba(129,140,248,.35);
+}
+
+.quantum-values{
+    font-size:15px;
+    font-weight:bold;
+    letter-spacing:3px;
+}
+
+.probability{
+    margin-top:7px;
+    font-size:11px;
+    color:#94a3b8;
+}
+
+/* PROGRESS */
+
+.progress-container{
+    margin-top:15px;
+}
+
+.progress-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:#94a3b8;
+    margin-bottom:6px;
+}
+
+.progress{
+    height:8px;
+    background:#1e293b;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#4f46e5,#a855f7);
+    transition:.4s;
+}
+
+/* EXPLANATION */
+
+.explanation{
+    margin-top:20px;
+    padding:18px;
+    border-radius:15px;
+    background:#0f172a;
+    border:1px solid #1e293b;
+    color:#94a3b8;
+    line-height:1.6;
+    font-size:13px;
+}
+
+.explanation strong{
+    color:#e2e8f0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+
+    .dashboard{
+        grid-template-columns:1fr;
+    }
+
+    .stats{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+}
+
+@media(max-width:550px){
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .tabs{
+        flex-direction:column;
+    }
+
+    .tab{
+        width:100%;
+    }
+
+}
+
 </style>
 </head>
+
 
 <body>
 
 <div class="container">
 
-<h1>🧩 Sudoku 4×4</h1>
-<div class="sub">Simulación clásica vs. simulación cuántica</div>
+    <header class="header">
 
-<div>
-  <button class="clasico" id="bc" onclick="clasico()">▶ Modo clásico</button>
-  <button class="cuantico" id="bq" onclick="cuantico()">⚛ Modo cuántico</button>
-  <button class="reset" onclick="reset()">↻ Reiniciar</button>
-</div>
+        <div class="badge">
+            COMPUTACIÓN CUÁNTICA
+        </div>
 
-<div class="panel">
-  <h2>Tablero</h2>
-  <div id="board" class="board"></div>
+        <h1>
+            Sudoku <span>Quantum Lab</span>
+        </h1>
 
-  <div id="status" class="status">
-    Selecciona un método para comenzar.
-  </div>
+        <p>
+            Comparación visual entre un algoritmo clásico de
+            backtracking y una simulación cuántica basada en
+            oráculo y amplificación de probabilidad.
+        </p>
 
-  <div class="stats">
-    <div class="stat">
-      <small>Casillas probadas</small>
-      <b id="tries">0</b>
+    </header>
+
+
+    <!-- TABS -->
+
+    <div class="tabs">
+
+        <button
+            class="tab active"
+            data-tab="classic">
+            ⚙️ Clásico
+        </button>
+
+        <button
+            class="tab"
+            data-tab="quantum">
+            ⚛️ Cuántico
+        </button>
+
     </div>
 
-    <div class="stat">
-      <small>Iteraciones del oráculo</small>
-      <b id="oracle">0</b>
-    </div>
 
-    <div class="stat">
-      <small>Configuraciones válidas</small>
-      <b id="valid">0</b>
-    </div>
-  </div>
+    <!-- ======================================================
+         CLÁSICO
+    ======================================================= -->
+
+    <section
+        class="panel active"
+        id="panel-classic">
+
+        <div class="dashboard">
+
+            <div class="card">
+
+                <h2>
+                    ⚙️ Resolución por Backtracking
+                </h2>
+
+                <p class="subtitle">
+                    El algoritmo prueba diferentes números en las
+                    casillas vacías. Cuando encuentra un camino
+                    incorrecto, retrocede y prueba otra opción.
+                </p>
+
+
+                <div class="sudoku-area">
+
+                    <div
+                        class="board"
+                        id="classicBoard">
+                    </div>
+
+                </div>
+
+
+                <div class="legend">
+
+                    <span>⬜ Pista fija</span>
+
+                    <span>🟨 Probando</span>
+
+                    <span>🟥 Retroceso</span>
+
+                    <span>🟩 Solución</span>
+
+                </div>
+
+
+                <div class="controls">
+
+                    <button
+                        class="action primary"
+                        id="classicStart">
+                        ▶ Resolver Sudoku
+                    </button>
+
+                    <button
+                        class="action"
+                        id="classicReset">
+                        ↻ Reiniciar
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <aside class="card">
+
+                <h2>
+                    Estadísticas
+                </h2>
+
+                <div class="stats">
+
+                    <div class="stat">
+
+                        <div class="stat-label">
+                            CASILLAS PROBADAS
+                        </div>
+
+                        <div
+                            class="stat-value"
+                            id="classicCount">
+                            0
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <div class="stat-label">
+                            ALGORITMO
+                        </div>
+
+                        <div class="stat-value">
+                            DFS
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <div class="stat-label">
+                            MÉTODO
+                        </div>
+
+                        <div class="stat-value">
+                            Backtracking
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="status"
+                    id="classicStatus">
+                    ● Esperando ejecución...
+                </div>
+
+
+                <div class="explanation">
+
+                    <strong>
+                        ¿Qué está pasando?
+                    </strong>
+
+                    <br><br>
+
+                    El algoritmo toma una casilla vacía,
+                    prueba un número y verifica si cumple
+                    las reglas del Sudoku.
+
+                    <br><br>
+
+                    Si funciona, continúa. Si no existe
+                    una opción válida, retrocede para probar
+                    otra posibilidad.
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         CUÁNTICO
+    ======================================================= -->
+
+    <section
+        class="panel"
+        id="panel-quantum">
+
+        <div class="dashboard">
+
+            <div class="card">
+
+                <h2>
+                    ⚛️ Exploración cuántica
+                </h2>
+
+                <p class="subtitle">
+                    Se generan configuraciones candidatas y un
+                    oráculo identifica cuáles cumplen todas las
+                    reglas del Sudoku.
+                </p>
+
+
+                <div class="sudoku-area">
+
+                    <div
+                        class="board"
+                        id="quantumBoard">
+                    </div>
+
+                </div>
+
+
+                <div class="controls">
+
+                    <button
+                        class="action primary"
+                        id="quantumStart">
+                        ⚛ Ejecutar simulación
+                    </button>
+
+                    <button
+                        class="action"
+                        id="quantumReset">
+                        ↻ Reiniciar
+                    </button>
+
+                </div>
+
+
+                <div class="quantum-info">
+
+                    <div class="info-box">
+
+                        <strong
+                            id="candidateCount">
+                            0
+                        </strong>
+
+                        Configuraciones
+
+                    </div>
+
+
+                    <div class="info-box">
+
+                        <strong
+                            id="oracleCount">
+                            0
+                        </strong>
+
+                        Iteraciones
+
+                    </div>
+
+                </div>
+
+
+                <div class="progress-container">
+
+                    <div class="progress-label">
+
+                        <span>
+                            Amplificación
+                        </span>
+
+                        <span id="progressText">
+                            0%
+                        </span>
+
+                    </div>
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar"
+                            id="progressBar">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <aside class="card">
+
+                <h2>
+                    🧠 Oráculo
+                </h2>
+
+                <div
+                    class="status"
+                    id="quantumStatus">
+                    ● Esperando ejecución...
+                </div>
+
+
+                <div class="explanation">
+
+                    <strong>
+                        1. Generación
+                    </strong>
+
+                    <br>
+
+                    Se crean diferentes configuraciones
+                    para las casillas vacías.
+
+                    <br><br>
+
+                    <strong>
+                        2. Oráculo
+                    </strong>
+
+                    <br>
+
+                    Cada configuración se revisa contra
+                    las reglas de filas, columnas y
+                    cuadrantes 2×2.
+
+                    <br><br>
+
+                    <strong>
+                        3. Amplificación
+                    </strong>
+
+                    <br>
+
+                    Las configuraciones válidas aumentan
+                    su probabilidad y las incorrectas
+                    pierden visibilidad.
+
+                    <br><br>
+
+                    <strong>
+                        4. Medición
+                    </strong>
+
+                    <br>
+
+                    Al final se selecciona la configuración
+                    con mayor probabilidad.
+
+                </div>
+
+            </aside>
+
+        </div>
+
+
+        <div class="card" style="margin-top:20px">
+
+            <h2>
+                🔬 Configuraciones candidatas
+            </h2>
+
+            <p class="subtitle">
+                Las cartas representan las diferentes posibilidades.
+                Las configuraciones incorrectas se vuelven menos
+                visibles durante la amplificación.
+            </p>
+
+            <div
+                class="cards"
+                id="cards">
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
 
-<div class="panel">
-  <h2>⚛ Configuraciones candidatas</h2>
-
-  <div class="progress">
-    <div id="bar" class="bar"></div>
-  </div>
-
-  <div id="cards" class="cards"></div>
-</div>
-
-<div class="panel">
-  <h2>⭐ Toma de decisiones</h2>
-
-  <div class="info">
-    <strong>Modo clásico:</strong><br>
-    <span class="decision">⭐ DECISIÓN:</span>
-    prueba un número y verifica fila, columna y cuadrante.
-    Si no funciona, realiza backtracking.
-  </div>
-
-  <div class="info">
-    <strong>Modo cuántico:</strong><br>
-    <span class="decision">⭐ DECISIÓN DEL ORÁCULO:</span>
-    revisa cada configuración candidata y determina si cumple
-    las reglas del Sudoku. Las inválidas desaparecen visualmente.
-  </div>
-</div>
-
-</div>
 
 <script>
 
-/* ===============================
+/* ============================================================
    DATOS
-   =============================== */
+============================================================ */
 
-const initial=[
- [1,0,0,4],
- [0,4,1,0],
- [0,1,4,0],
- [4,0,0,1]
+const initialBoard = [
+
+    [1,2,3,0],
+
+    [3,4,0,2],
+
+    [2,1,4,3],
+
+    [0,3,2,1]
+
 ];
 
-let board,tries=0,oracleCount=0,running=false;
 
-
-/* ===============================
+/* ============================================================
    UTILIDADES
-   =============================== */
+============================================================ */
 
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sleep =
+    ms => new Promise(
+        resolve => setTimeout(resolve,ms)
+    );
 
-function reset(show=true){
-  board=initial.map(r=>[...r]);
-  tries=oracleCount=0;
 
-  document.getElementById("tries").textContent=0;
-  document.getElementById("oracle").textContent=0;
-  document.getElementById("valid").textContent=0;
-  document.getElementById("bar").style.width="0%";
-  document.getElementById("cards").innerHTML="";
+function cloneBoard(board){
 
-  draw();
+    return board.map(
+        row => [...row]
+    );
 
-  if(show)
-    document.getElementById("status").textContent=
-      "Selecciona un método para comenzar.";
-}
-
-function buttons(lock){
-  document.getElementById("bc").disabled=lock;
-  document.getElementById("bq").disabled=lock;
 }
 
 
-/* ===============================
-   DIBUJAR TABLERO
-   =============================== */
+function getEmptyCells(board){
 
-function draw(){
+    const cells=[];
 
-  const box=document.getElementById("board");
-  box.innerHTML="";
+    for(let r=0;r<4;r++){
 
-  for(let r=0;r<4;r++)
+        for(let c=0;c<4;c++){
+
+            if(board[r][c]===0){
+
+                cells.push([r,c]);
+
+            }
+
+        }
+
+    }
+
+    return cells;
+
+}
+
+
+/* ============================================================
+   VALIDACIÓN
+============================================================ */
+
+function isValidMove(
+    board,
+    row,
+    col,
+    num
+){
+
     for(let c=0;c<4;c++){
 
-      const cell=document.createElement("div");
-      cell.className="cell";
-      cell.id=`cell-${r}-${c}`;
+        if(board[row][c]===num)
+            return false;
 
-      /*
-      ⭐ DECISIÓN:
-      ¿Es una pista original?
-      */
-
-      if(initial[r][c])
-        cell.classList.add("fixed");
-
-      if(board[r][c])
-        cell.textContent=board[r][c];
-
-      box.appendChild(cell);
     }
-}
 
 
-/* ===============================
-   VALIDAR MOVIMIENTO CLÁSICO
-   =============================== */
+    for(let r=0;r<4;r++){
 
-function validMove(r,c,n){
+        if(board[r][col]===num)
+            return false;
 
-  /*
-  ⭐ DECISIÓN CLÁSICA:
-  ¿El número ya está en la fila?
-  */
-
-  for(let x=0;x<4;x++)
-    if(x!==c && board[r][x]===n) return false;
-
-  /*
-  ⭐ DECISIÓN CLÁSICA:
-  ¿El número ya está en la columna?
-  */
-
-  for(let x=0;x<4;x++)
-    if(x!==r && board[x][c]===n) return false;
-
-  /*
-  ⭐ DECISIÓN CLÁSICA:
-  ¿El número ya está en el cuadrante 2x2?
-  */
-
-  let sr=Math.floor(r/2)*2;
-  let sc=Math.floor(c/2)*2;
-
-  for(let i=sr;i<sr+2;i++)
-    for(let j=sc;j<sc+2;j++)
-      if((i!==r||j!==c)&&board[i][j]===n)
-        return false;
-
-  return true;
-}
-
-
-/* ===============================
-   BACKTRACKING
-   =============================== */
-
-async function solve(){
-
-  let r=-1,c=-1;
-
-  /*
-  ⭐ DECISIÓN CLÁSICA:
-  Buscar la siguiente casilla vacía.
-  */
-
-  for(let i=0;i<4;i++){
-    for(let j=0;j<4;j++){
-      if(board[i][j]===0){
-        r=i;c=j;
-        break;
-      }
     }
-    if(r!==-1)break;
-  }
 
-  /*
-  ⭐ DECISIÓN CLÁSICA:
-  ¿Ya no hay casillas vacías?
-  */
 
-  if(r===-1)return true;
+    const startRow =
+        Math.floor(row/2)*2;
 
-  for(let n=1;n<=4;n++){
+    const startCol =
+        Math.floor(col/2)*2;
 
-    /*
-    ⭐ DECISIÓN CLÁSICA:
-    ¿Este número es válido?
-    */
 
-    if(!validMove(r,c,n))continue;
+    for(
+        let r=startRow;
+        r<startRow+2;
+        r++
+    ){
 
-    tries++;
-    document.getElementById("tries").textContent=tries;
+        for(
+            let c=startCol;
+            c<startCol+2;
+            c++
+        ){
 
-    const cell=document.getElementById(`cell-${r}-${c}`);
+            if(
+                board[r][c]===num
+            )
+                return false;
 
-    cell.textContent=n;
-    cell.classList.add("testing");
+        }
 
-    await wait(160);
+    }
 
-    board[r][c]=n;
+    return true;
 
-    cell.classList.remove("testing");
-    cell.classList.add("found");
-
-    /*
-    ⭐ DECISIÓN CLÁSICA:
-    ¿Esta elección permite resolver el resto?
-    */
-
-    if(await solve())return true;
-
-    /*
-    BACKTRACK:
-    la elección anterior no funcionó.
-    */
-
-    cell.classList.remove("found");
-    cell.classList.add("back");
-    cell.textContent="";
-
-    await wait(160);
-
-    board[r][c]=0;
-    cell.classList.remove("back");
-  }
-
-  return false;
 }
 
 
-/* ===============================
-   MODO CLÁSICO
-   =============================== */
+/* ============================================================
+   ORÁCULO
+============================================================ */
 
-async function clasico(){
+function isCompleteValid(board){
 
-  if(running)return;
+    /* FILAS */
 
-  running=true;
-  buttons(true);
-  reset(false);
+    for(let r=0;r<4;r++){
 
-  document.getElementById("status").textContent=
-    "🔎 Ejecutando backtracking...";
+        const values =
+            [...board[r]].sort();
 
-  const solved=await solve();
+        if(
+            values.join('')!=='1234'
+        )
+            return false;
 
-  /*
-  ⭐ DECISIÓN FINAL:
-  ¿Se encontró solución?
-  */
+    }
 
-  if(solved){
 
-    document.getElementById("status").textContent=
-      "✓ Sudoku resuelto mediante backtracking.";
+    /* COLUMNAS */
 
-    document.querySelectorAll(".cell").forEach(x=>{
-      if(!x.classList.contains("fixed"))
-        x.classList.add("solution");
+    for(let c=0;c<4;c++){
+
+        const values=[];
+
+        for(let r=0;r<4;r++){
+
+            values.push(
+                board[r][c]
+            );
+
+        }
+
+        values.sort();
+
+        if(
+            values.join('')!=='1234'
+        )
+            return false;
+
+    }
+
+
+    /* CUADRANTES */
+
+    for(let br=0;br<4;br+=2){
+
+        for(let bc=0;bc<4;bc+=2){
+
+            const values=[];
+
+            for(
+                let r=br;
+                r<br+2;
+                r++
+            ){
+
+                for(
+                    let c=bc;
+                    c<bc+2;
+                    c++
+                ){
+
+                    values.push(
+                        board[r][c]
+                    );
+
+                }
+
+            }
+
+            values.sort();
+
+            if(
+                values.join('')!=='1234'
+            )
+                return false;
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+/* ============================================================
+   TABLERO
+============================================================ */
+
+function drawBoard(
+    elementId,
+    board
+){
+
+    const element =
+        document.getElementById(
+            elementId
+        );
+
+    element.innerHTML='';
+
+
+    for(let r=0;r<4;r++){
+
+        for(let c=0;c<4;c++){
+
+            const cell =
+                document.createElement(
+                    'div'
+                );
+
+            cell.className='cell';
+
+
+            if(
+                initialBoard[r][c]!==0
+            ){
+
+                cell.classList.add(
+                    'given'
+                );
+
+            }
+
+
+            if(
+                board[r][c]!==0
+            ){
+
+                cell.textContent =
+                    board[r][c];
+
+            }
+
+
+            cell.dataset.row=r;
+            cell.dataset.col=c;
+
+
+            element.appendChild(cell);
+
+        }
+
+    }
+
+}
+
+
+/* ============================================================
+   CLÁSICO
+============================================================ */
+
+let classicBoard =
+    cloneBoard(initialBoard);
+
+let classicTests=0;
+
+let classicRunning=false;
+
+
+function updateClassicBoard(
+    row=-1,
+    col=-1,
+    backtracking=false
+){
+
+    drawBoard(
+        'classicBoard',
+        classicBoard
+    );
+
+
+    const cells =
+        document.querySelectorAll(
+            '#classicBoard .cell'
+        );
+
+
+    cells.forEach(cell=>{
+
+        const r =
+            Number(cell.dataset.row);
+
+        const c =
+            Number(cell.dataset.col);
+
+
+        if(
+            r===row &&
+            c===col
+        ){
+
+            cell.classList.add(
+                backtracking
+                ? 'backtrack'
+                : 'current'
+            );
+
+        }
+
     });
 
-  }else{
 
-    document.getElementById("status").textContent=
-      "✕ No existe solución.";
-  }
+    document.getElementById(
+        'classicCount'
+    ).textContent =
+        classicTests;
 
-  running=false;
-  buttons(false);
 }
 
 
-/* ===============================
-   GENERAR CONFIGURACIONES
-   =============================== */
+async function solveClassic(){
 
-function generate(){
-
-  const empty=[];
-
-  for(let r=0;r<4;r++)
-    for(let c=0;c<4;c++)
-      if(initial[r][c]===0)
-        empty.push([r,c]);
-
-  const result=[];
-
-  function build(pos){
-
-    /*
-    ⭐ DECISIÓN CUÁNTICA:
-    ¿Ya llenamos todas las casillas?
-    */
-
-    if(pos===empty.length){
-      result.push(board.map(r=>[...r]));
-      return;
-    }
-
-    const [r,c]=empty[pos];
-
-    for(let n=1;n<=4;n++){
-      board[r][c]=n;
-      build(pos+1);
-    }
-
-    board[r][c]=0;
-  }
-
-  build(0);
-  return result;
-}
+    const emptyCells =
+        getEmptyCells(
+            classicBoard
+        );
 
 
-/* ===============================
-   ORÁCULO
-   =============================== */
+    async function backtrack(index){
 
-function oracle(b){
+        if(
+            index===emptyCells.length
+        ){
 
-  /*
-  ⭐ DECISIÓN CUÁNTICA:
-  Verificar filas.
-  */
+            return true;
 
-  for(let r=0;r<4;r++)
-    if(new Set(b[r]).size!==4)
-      return false;
+        }
 
-  /*
-  ⭐ DECISIÓN CUÁNTICA:
-  Verificar columnas.
-  */
 
-  for(let c=0;c<4;c++){
+        const [
+            row,
+            col
+        ]=emptyCells[index];
 
-    const col=[];
 
-    for(let r=0;r<4;r++)
-      col.push(b[r][c]);
+        for(
+            let num=1;
+            num<=4;
+            num++
+        ){
 
-    if(new Set(col).size!==4)
-      return false;
-  }
+            classicTests++;
 
-  /*
-  ⭐ DECISIÓN CUÁNTICA:
-  Verificar cuadrantes 2x2.
-  */
 
-  for(let r=0;r<4;r+=2)
-    for(let c=0;c<4;c+=2){
+            document.getElementById(
+                'classicStatus'
+            ).textContent =
+                `● Probando ${num} en (${row+1}, ${col+1})`;
 
-      const q=[];
 
-      for(let i=r;i<r+2;i++)
-        for(let j=c;j<c+2;j++)
-          q.push(b[i][j]);
+            if(
+                isValidMove(
+                    classicBoard,
+                    row,
+                    col,
+                    num
+                )
+            ){
 
-      if(new Set(q).size!==4)
+                classicBoard[row][col]=num;
+
+
+                updateClassicBoard(
+                    row,
+                    col
+                );
+
+
+                await sleep(350);
+
+
+                if(
+                    await backtrack(
+                        index+1
+                    )
+                ){
+
+                    return true;
+
+                }
+
+
+                classicBoard[row][col]=0;
+
+
+                updateClassicBoard(
+                    row,
+                    col,
+                    true
+                );
+
+
+                document.getElementById(
+                    'classicStatus'
+                ).textContent =
+                    `↩ Retrocediendo en (${row+1}, ${col+1})`;
+
+
+                await sleep(400);
+
+            }
+
+        }
+
+
         return false;
+
     }
 
-  return true;
-}
+
+    const solved =
+        await backtrack(0);
 
 
-/* ===============================
-   CARTAS
-   =============================== */
+    if(solved){
 
-function makeCard(b,i){
-
-  const card=document.createElement("div");
-  card.className="card";
-
-  const title=document.createElement("small");
-  title.textContent=`Configuración ${i+1}`;
-  card.appendChild(title);
-
-  const mini=document.createElement("div");
-  mini.className="mini";
-
-  b.flat().forEach(n=>{
-    const x=document.createElement("div");
-    x.textContent=n;
-    mini.appendChild(x);
-  });
-
-  card.appendChild(mini);
-  return card;
-}
+        drawBoard(
+            'classicBoard',
+            classicBoard
+        );
 
 
-/* ===============================
-   MODO CUÁNTICO
-   =============================== */
+        document.getElementById(
+            'classicStatus'
+        ).textContent =
+            '✓ Sudoku resuelto correctamente';
 
-async function cuantico(){
-
-  if(running)return;
-
-  running=true;
-  buttons(true);
-  reset(false);
-
-  const cards=document.getElementById("cards");
-
-  document.getElementById("status").textContent=
-    "⚛ Generando configuraciones...";
-
-  const configs=generate();
-  const elements=[];
-
-  configs.forEach((b,i)=>{
-    const card=makeCard(b,i);
-    cards.appendChild(card);
-    elements.push(card);
-  });
-
-  await wait(500);
-
-  document.getElementById("status").textContent=
-    "🔬 El oráculo está evaluando...";
-
-  const valid=[];
-
-  for(let i=0;i<configs.length;i++){
-
-    oracleCount++;
-    document.getElementById("oracle").textContent=oracleCount;
-
-    /*
-    ⭐ DECISIÓN CUÁNTICA:
-    ¿La configuración es válida?
-    */
-
-    if(oracle(configs[i])){
-
-      valid.push(i);
-      elements[i].classList.add("valid");
-
-    }else{
-
-      elements[i].classList.add("invalid");
     }
 
-    document.getElementById("bar").style.width=
-      `${((i+1)/configs.length)*100}%`;
-
-    await wait(12);
-  }
-
-  document.getElementById("valid").textContent=valid.length;
-
-  /*
-  ⭐ DECISIÓN CUÁNTICA:
-  ¿Existe alguna configuración válida?
-  */
-
-  if(!valid.length){
-
-    document.getElementById("status").textContent=
-      "✕ El oráculo no encontró solución.";
-
-    running=false;
-    buttons(false);
-    return;
-  }
-
-  document.getElementById("status").textContent=
-    "✨ Amplificando configuración válida...";
-
-  await wait(700);
-
-  /*
-  ⭐ DECISIÓN CUÁNTICA:
-  Seleccionar configuración válida.
-  */
-
-  const winner=valid[0];
-
-  elements.forEach((card,i)=>{
-    if(i===winner)
-      card.classList.add("winner");
-    else
-      card.style.opacity=".03";
-  });
-
-  await wait(700);
-
-  board=configs[winner].map(r=>[...r]);
-
-  draw();
-
-  document.querySelectorAll(".cell").forEach(x=>{
-    if(!x.classList.contains("fixed"))
-      x.classList.add("solution");
-  });
-
-  document.getElementById("status").textContent=
-    "✓ Configuración válida encontrada por el oráculo.";
-
-  running=false;
-  buttons(false);
 }
 
 
-/* ===============================
-   INICIO
-   =============================== */
+document.getElementById(
+    'classicStart'
+).addEventListener(
+    'click',
+    async()=>{
 
-reset();
+        if(classicRunning)
+            return;
+
+
+        classicRunning=true;
+
+
+        document.getElementById(
+            'classicStart'
+        ).disabled=true;
+
+
+        await solveClassic();
+
+
+        document.getElementById(
+            'classicStart'
+        ).disabled=false;
+
+
+        classicRunning=false;
+
+    }
+);
+
+
+document.getElementById(
+    'classicReset'
+).addEventListener(
+    'click',
+    ()=>{
+
+        classicBoard =
+            cloneBoard(
+                initialBoard
+            );
+
+        classicTests=0;
+
+
+        document.getElementById(
+            'classicStatus'
+        ).textContent =
+            '● Esperando ejecución...';
+
+
+        updateClassicBoard();
+
+    }
+);
+
+
+/* ============================================================
+   CUÁNTICO
+============================================================ */
+
+let candidates=[];
+
+let oracleIterations=0;
+
+let quantumRunning=false;
+
+
+function generateCandidates(){
+
+    const emptyCells =
+        getEmptyCells(
+            initialBoard
+        );
+
+
+    const result=[];
+
+
+    function generate(
+        index,
+        values
+    ){
+
+        if(
+            index===emptyCells.length
+        ){
+
+            const board =
+                cloneBoard(
+                    initialBoard
+                );
+
+
+            emptyCells.forEach(
+                ([r,c],i)=>{
+
+                    board[r][c]=
+                        values[i];
+
+                }
+            );
+
+
+            result.push({
+
+                values:[
+                    ...values
+                ],
+
+                board,
+
+                probability:
+                    1/64,
+
+                valid:false
+
+            });
+
+
+            return;
+
+        }
+
+
+        for(
+            let num=1;
+            num<=4;
+            num++
+        ){
+
+            generate(
+                index+1,
+                [...values,num]
+            );
+
+        }
+
+    }
+
+
+    generate(0,[]);
+
+
+    return result;
+
+}
+
+
+function drawCards(){
+
+    const container =
+        document.getElementById(
+            'cards'
+        );
+
+
+    container.innerHTML='';
+
+
+    candidates.forEach(
+        (candidate,index)=>{
+
+            const card =
+                document.createElement(
+                    'div'
+                );
+
+
+            card.className=
+                'quantum-card';
+
+
+            if(candidate.valid){
+
+                card.classList.add(
+                    'valid'
+                );
+
+            }
+
+
+            card.innerHTML=`
+
+                <div>
+                    Candidato #${index+1}
+                </div>
+
+                <br>
+
+                <div class="quantum-values">
+                    ${candidate.values.join(' · ')}
+                </div>
+
+                <div class="probability">
+                    ${(
+                        candidate.probability*100
+                    ).toFixed(2)}%
+                </div>
+
+            `;
+
+
+            card.style.opacity =
+                Math.max(
+                    .08,
+                    Math.min(
+                        1,
+                        candidate.probability*8
+                    )
+                );
+
+
+            container.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+async function quantumAmplification(){
+
+    const totalIterations=8;
+
+
+    for(
+        let iteration=1;
+        iteration<=totalIterations;
+        iteration++
+    ){
+
+        oracleIterations=
+            iteration;
+
+
+        document.getElementById(
+            'oracleCount'
+        ).textContent =
+            iteration;
+
+
+        document.getElementById(
+            'progressText'
+        ).textContent =
+            Math.round(
+                iteration/
+                totalIterations*
+                100
+            )+'%';
+
+
+        document.getElementById(
+            'progressBar'
+        ).style.width =
+            (
+                iteration/
+                totalIterations*
+                100
+            )+'%';
+
+
+        /* ORÁCULO */
+
+        candidates.forEach(
+            candidate=>{
+
+                candidate.valid=
+                    isCompleteValid(
+                        candidate.board
+                    );
+
+            }
+        );
+
+
+        /* AMPLIFICACIÓN */
+
+        candidates.forEach(
+            candidate=>{
+
+                if(
+                    candidate.valid
+                ){
+
+                    candidate.probability*=2;
+
+                }else{
+
+                    candidate.probability*=.5;
+
+                }
+
+            }
+        );
+
+
+        /* NORMALIZACIÓN */
+
+        const total =
+            candidates.reduce(
+                (sum,candidate)=>
+                    sum+
+                    candidate.probability,
+                0
+            );
+
+
+        candidates.forEach(
+            candidate=>{
+
+                candidate.probability/=
+                    total;
+
+            }
+        );
+
+
+        drawCards();
+
+
+        document.getElementById(
+            'quantumStatus'
+        ).textContent =
+            `● Oráculo ejecutado · Iteración ${iteration}`;
+
+
+        await sleep(500);
+
+    }
+
+}
+
+
+function weightedMeasurement(){
+
+    let selected=
+        candidates[0];
+
+
+    for(
+        const candidate
+        of candidates
+    ){
+
+        if(
+            candidate.probability>
+            selected.probability
+        ){
+
+            selected=
+                candidate;
+
+        }
+
+    }
+
+
+    return selected;
+
+}
+
+
+async function solveQuantum(){
+
+    candidates=
+        generateCandidates();
+
+
+    oracleIterations=0;
+
+
+    document.getElementById(
+        'candidateCount'
+    ).textContent =
+        candidates.length;
+
+
+    drawCards();
+
+
+    document.getElementById(
+        'quantumStatus'
+    ).textContent =
+        '● Generando configuraciones...';
+
+
+    await sleep(700);
+
+
+    await quantumAmplification();
+
+
+    const selected=
+        weightedMeasurement();
+
+
+    const cards =
+        document.querySelectorAll(
+            '.quantum-card'
+        );
+
+
+    const index =
+        candidates.indexOf(
+            selected
+        );
+
+
+    if(cards[index]){
+
+        cards[index]
+            .classList.add(
+                'selected'
+            );
+
+    }
+
+
+    drawBoard(
+        'quantumBoard',
+        selected.board
+    );
+
+
+    document.getElementById(
+        'quantumStatus'
+    ).textContent =
+        `✓ Solución encontrada · Probabilidad ${(selected.probability*100).toFixed(2)}%`;
+
+}
+
+
+document.getElementById(
+    'quantumStart'
+).addEventListener(
+    'click',
+    async()=>{
+
+        if(quantumRunning)
+            return;
+
+
+        quantumRunning=true;
+
+
+        document.getElementById(
+            'quantumStart'
+        ).disabled=true;
+
+
+        await solveQuantum();
+
+
+        document.getElementById(
+            'quantumStart'
+        ).disabled=false;
+
+
+        quantumRunning=false;
+
+    }
+);
+
+
+document.getElementById(
+    'quantumReset'
+).addEventListener(
+    'click',
+    ()=>{
+
+        candidates=[];
+
+        oracleIterations=0;
+
+
+        document.getElementById(
+            'candidateCount'
+        ).textContent='0';
+
+
+        document.getElementById(
+            'oracleCount'
+        ).textContent='0';
+
+
+        document.getElementById(
+            'progressText'
+        ).textContent='0%';
+
+
+        document.getElementById(
+            'progressBar'
+        ).style.width='0%';
+
+
+        document.getElementById(
+            'quantumStatus'
+        ).textContent =
+            '● Esperando ejecución...';
+
+
+        document.getElementById(
+            'cards'
+        ).innerHTML='';
+
+
+        drawBoard(
+            'quantumBoard',
+            initialBoard
+        );
+
+    }
+);
+
+
+/* ============================================================
+   TABS
+============================================================ */
+
+document.querySelectorAll(
+    '.tab'
+).forEach(
+    tab=>{
+
+        tab.addEventListener(
+            'click',
+            ()=>{
+
+                document.querySelectorAll(
+                    '.tab'
+                ).forEach(
+                    t=>
+                        t.classList.remove(
+                            'active'
+                        )
+                );
+
+
+                document.querySelectorAll(
+                    '.panel'
+                ).forEach(
+                    panel=>
+                        panel.classList.remove(
+                            'active'
+                        )
+                );
+
+
+                tab.classList.add(
+                    'active'
+                );
+
+
+                document.getElementById(
+                    'panel-'+
+                    tab.dataset.tab
+                ).classList.add(
+                    'active'
+                );
+
+            }
+        );
+
+    }
+);
+
+
+/* ============================================================
+   INICIALIZAR
+============================================================ */
+
+drawBoard(
+    'classicBoard',
+    initialBoard
+);
+
+
+drawBoard(
+    'quantumBoard',
+    initialBoard
+);
 
 </script>
 
